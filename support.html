@@ -109,6 +109,66 @@
       object-fit: contain;
       border: 1px solid #ddd;
       border-radius: 8px;
+      cursor: zoom-in;
+    }
+    .crypto-qr:focus-visible {
+      outline: 3px solid #207dbb;
+      outline-offset: 3px;
+    }
+    .qr-dialog {
+      width: fit-content;
+      max-width: 92vw;
+      max-height: 92vh;
+      padding: 1em;
+      border: 0;
+      border-radius: 12px;
+      box-shadow: 0 8px 36px #0006;
+      overflow: auto;
+    }
+    .qr-dialog::backdrop {
+      background: #000b;
+    }
+    .qr-dialog-toolbar {
+      position: sticky;
+      top: -1em;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6em;
+      margin: -1em -1em 1em;
+      padding: 0.7em 1em;
+      color: #18455d;
+      background: #fff;
+      border-bottom: 1px solid #ddd;
+    }
+    .qr-dialog-title {
+      margin: 0 auto 0 0;
+      font-weight: bold;
+    }
+    .qr-dialog button {
+      min-width: 2.5em;
+      min-height: 2.5em;
+      border: 1px solid #146c94;
+      border-radius: 6px;
+      color: #146c94;
+      background: #fff;
+      font-size: 1em;
+      cursor: pointer;
+    }
+    .qr-dialog button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .qr-dialog-image {
+      display: block;
+      max-width: none;
+      height: auto;
+      margin: 0 auto;
+    }
+    .qr-zoom-level {
+      min-width: 3.5em;
+      text-align: center;
     }
     .crypto-placeholder {
       width: 180px;
@@ -164,12 +224,22 @@
     <hr>
     <section class="crypto-section" aria-labelledby="crypto-heading">
       <h2 id="crypto-heading">Donate with cryptocurrency</h2>
-      <p>Scan the QR code or copy the wallet address. Make sure to use the correct network.</p>
+      <p>Scan the QR code or copy the wallet address. Click a QR image to enlarge it, then use + or − to zoom. Make sure to use the correct network.</p>
       <div id="crypto-wallets" class="crypto-wallets"></div>
     </section>
     <hr>
     <p class="thanks">Thanks for being a Buddy! 🎈</p>
   </div>
+  <dialog class="qr-dialog" id="qr-dialog" aria-labelledby="qr-dialog-title">
+    <div class="qr-dialog-toolbar">
+      <p class="qr-dialog-title" id="qr-dialog-title"></p>
+      <button type="button" id="qr-zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+      <span class="qr-zoom-level" id="qr-zoom-level" aria-live="polite">100%</span>
+      <button type="button" id="qr-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+      <button type="button" id="qr-dialog-close" aria-label="Close enlarged QR code" title="Close">×</button>
+    </div>
+    <img class="qr-dialog-image" id="qr-dialog-image" alt="">
+  </dialog>
   <script>
     // Wallet addresses are displayed as text, not opened as website links.
     const wallets = [
@@ -177,6 +247,45 @@
       { name: "Tether (USDT)", network: "BEP 20", address: "0xbd6d6E57F280e08798a16f9ffa75d68cce34087c", qrImage: "qrcode/USDT%20BEP20.png" },
       { name: "Ethereum (ETH)", network: "Ethereum", address: "0xbd6d6E57F280e08798a16f9ffa75d68cce34087c", qrImage: "qrcode/Eth.png" }
     ];
+
+    const qrDialog = document.getElementById("qr-dialog");
+    const qrDialogTitle = document.getElementById("qr-dialog-title");
+    const qrDialogImage = document.getElementById("qr-dialog-image");
+    const zoomOutButton = document.getElementById("qr-zoom-out");
+    const zoomInButton = document.getElementById("qr-zoom-in");
+    const zoomLevel = document.getElementById("qr-zoom-level");
+    let zoom = 1;
+
+    function updateQrZoom() {
+      const baseWidth = Math.min(window.innerWidth * 0.72, 500);
+      qrDialogImage.style.width = `${baseWidth * zoom}px`;
+      zoomLevel.textContent = `${Math.round(zoom * 100)}%`;
+      zoomOutButton.disabled = zoom <= 1;
+      zoomInButton.disabled = zoom >= 3;
+    }
+
+    function openQrDialog(qr, walletName) {
+      qrDialogTitle.textContent = `${walletName} QR code`;
+      qrDialogImage.src = qr.src;
+      qrDialogImage.alt = `Enlarged QR code for ${walletName}`;
+      zoom = 1;
+      updateQrZoom();
+      qrDialog.showModal();
+    }
+
+    zoomOutButton.addEventListener("click", () => {
+      zoom = Math.max(1, zoom - 0.25);
+      updateQrZoom();
+    });
+    zoomInButton.addEventListener("click", () => {
+      zoom = Math.min(3, zoom + 0.25);
+      updateQrZoom();
+    });
+    document.getElementById("qr-dialog-close").addEventListener("click", () => qrDialog.close());
+    qrDialog.addEventListener("click", (event) => {
+      if (event.target === qrDialog) qrDialog.close();
+    });
+    window.addEventListener("resize", updateQrZoom);
 
     const walletList = document.getElementById("crypto-wallets");
     wallets.forEach((wallet) => {
@@ -197,6 +306,17 @@
         qr.alt = `QR code for ${wallet.name} wallet`;
         qr.loading = "lazy";
         qr.src = wallet.qrImage || `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(wallet.address)}`;
+        qr.tabIndex = 0;
+        qr.setAttribute("role", "button");
+        qr.setAttribute("aria-label", `Enlarge ${wallet.name} QR code`);
+        qr.title = "Click to enlarge and zoom";
+        qr.addEventListener("click", () => openQrDialog(qr, wallet.name));
+        qr.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openQrDialog(qr, wallet.name);
+          }
+        });
         card.appendChild(qr);
       } else {
         const placeholder = document.createElement("div");
