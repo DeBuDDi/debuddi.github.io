@@ -123,18 +123,19 @@
       box-sizing: border-box;
     }
     .wallet-address {
-      font-size: 0.88em;
-      margin: 0.7em 0;
+      margin: 0.8em 0 0;
+      font-size: 0.9em;
+      text-align: left;
     }
-    .wallet-link {
-      display: inline-block;
-      color: #146c94;
-      font-weight: bold;
-    }
-    .wallet-link[aria-disabled="true"] {
-      color: #6b777d;
-      cursor: not-allowed;
-      text-decoration: none;
+    .wallet-address code {
+      display: block;
+      margin-top: 0.35em;
+      padding: 0.65em;
+      color: #18455d;
+      background: #f2f7f9;
+      border-radius: 6px;
+      overflow-wrap: anywhere;
+      user-select: all;
     }
     @media (max-width: 500px) {
       .container { max-width: 97vw; padding: 1.2em 0.3em;}
@@ -163,19 +164,18 @@
     <hr>
     <section class="crypto-section" aria-labelledby="crypto-heading">
       <h2 id="crypto-heading">Donate with cryptocurrency</h2>
-      <p>Scan the QR code or open the wallet link. Make sure to use the correct network.</p>
+      <p>Scan the QR code or copy the wallet address. Make sure to use the correct network.</p>
       <div id="crypto-wallets" class="crypto-wallets"></div>
-      <p>Scan the QR code for the wallet you want to support.</p>
     </section>
     <hr>
     <p class="thanks">Thanks for being a Buddy! 🎈</p>
   </div>
   <script>
-    // Add each public wallet address and its wallet URL here.
+    // Wallet addresses are displayed as text, not opened as website links.
     const wallets = [
-      { name: "Bitcoin (BTC)", network: "Bitcoin", address: "https://get-qr.com/yxYCkR", link: "1LnLVcaK3mUffnrzH7JPkwFZEbvnmaW9o8", qrImage: "qrcode/BTC.png" },
-      { name: "Tether (USDT)", network: "Plasma", address: "", link: "0xbd6d6E57F280e08798a16f9ffa75d68cce34087c", qrImage: "qrcode/usdt%20plasma.png" },
-      { name: "Ethereum (ETH)", network: "Ethereum", address: "", link: "0xbd6d6E57F280e08798a16f9ffa75d68cce34087c", qrImage: "qrcode/Eth.png" }
+      { name: "Bitcoin (BTC)", network: "Bitcoin", address: "1LnLVcaK3mUffnrzH7JPkwFZEbvnmaW9o8", qrImage: "qrcode/BTC.png" },
+      { name: "Tether (USDT)", network: "Plasma", address: "0xbd6d6E57F280e08798a16f9ffa75d68cce34087c", qrImage: "qrcode/usdt%20plasma.png" },
+      { name: "Ethereum (ETH)", network: "Ethereum", address: "0xbd6d6E57F280e08798a16f9ffa75d68cce34087c", qrImage: "qrcode/Eth.png" }
     ];
 
     const walletList = document.getElementById("crypto-wallets");
@@ -198,13 +198,6 @@
         qr.loading = "lazy";
         qr.src = wallet.qrImage || `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(wallet.address)}`;
         card.appendChild(qr);
-
-        if (wallet.address && !wallet.qrImage) {
-          const address = document.createElement("p");
-          address.className = "wallet-address";
-          address.textContent = wallet.address;
-          card.appendChild(address);
-        }
       } else {
         const placeholder = document.createElement("div");
         placeholder.className = "crypto-placeholder";
@@ -212,17 +205,16 @@
         card.appendChild(placeholder);
       }
 
-      const link = document.createElement("a");
-      link.className = "wallet-link";
-      link.textContent = wallet.link ? "Open wallet" : "Add wallet link in the wallets list";
-      if (wallet.link) {
-        link.href = wallet.link;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-      } else {
-        link.setAttribute("aria-disabled", "true");
+      if (wallet.address) {
+        const address = document.createElement("p");
+        address.className = "wallet-address";
+        const label = document.createElement("strong");
+        label.textContent = "Wallet address:";
+        const value = document.createElement("code");
+        value.textContent = wallet.address;
+        address.append(label, value);
+        card.appendChild(address);
       }
-      card.appendChild(link);
       walletList.appendChild(card);
     });
   </script>
