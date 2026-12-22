@@ -77,6 +77,65 @@
       color: #146c94;
       margin-bottom: 0;
     }
+    .crypto-section h2 {
+      color: #207dbb;
+      text-align: center;
+      margin: 0 0 0.4em;
+    }
+    .crypto-section > p {
+      color: #18455d;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .crypto-wallets {
+      display: grid;
+      gap: 1em;
+    }
+    .crypto-wallet {
+      border: 1px solid #207dbb33;
+      border-radius: 12px;
+      padding: 1em;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    .crypto-wallet h3 {
+      color: #146c94;
+      margin: 0 0 0.7em;
+    }
+    .crypto-qr {
+      width: 180px;
+      height: 180px;
+      max-width: 100%;
+      object-fit: contain;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+    .crypto-placeholder {
+      width: 180px;
+      min-height: 100px;
+      margin: 0 auto;
+      display: grid;
+      place-items: center;
+      color: #526a76;
+      background: #f2f7f9;
+      border-radius: 8px;
+      padding: 0.5em;
+      box-sizing: border-box;
+    }
+    .wallet-address {
+      font-size: 0.88em;
+      margin: 0.7em 0;
+    }
+    .wallet-link {
+      display: inline-block;
+      color: #146c94;
+      font-weight: bold;
+    }
+    .wallet-link[aria-disabled="true"] {
+      color: #6b777d;
+      cursor: not-allowed;
+      text-decoration: none;
+    }
     @media (max-width: 500px) {
       .container { max-width: 97vw; padding: 1.2em 0.3em;}
       h1 { font-size: 1.2em;}
@@ -102,7 +161,68 @@
       </a>
     </div>
     <hr>
+    <section class="crypto-section" aria-labelledby="crypto-heading">
+      <h2 id="crypto-heading">Donate with cryptocurrency</h2>
+      <p>Scan the QR code or open the wallet link. Make sure to use the correct network.</p>
+      <div id="crypto-wallets" class="crypto-wallets"></div>
+      <p>QR images are provided by QRServer using the public wallet addresses configured below.</p>
+    </section>
+    <hr>
     <p class="thanks">Thanks for being a Buddy! 🎈</p>
   </div>
+  <script>
+    // Add each public wallet address and its wallet URL here.
+    const wallets = [
+      { name: "Bitcoin (BTC)", network: "Bitcoin", address: "", link: "" },
+      { name: "Tether (USDT)", network: "Plasma", address: "", link: "" },
+      { name: "Ethereum (ETH)", network: "Ethereum", address: "", link: "" }
+    ];
+
+    const walletList = document.getElementById("crypto-wallets");
+    wallets.forEach((wallet) => {
+      const card = document.createElement("article");
+      card.className = "crypto-wallet";
+
+      const heading = document.createElement("h3");
+      heading.textContent = wallet.name;
+      card.appendChild(heading);
+
+      const network = document.createElement("p");
+      network.textContent = `Network: ${wallet.network}`;
+      card.appendChild(network);
+
+      if (wallet.address) {
+        const qr = document.createElement("img");
+        qr.className = "crypto-qr";
+        qr.alt = `QR code for ${wallet.name} wallet`;
+        qr.loading = "lazy";
+        qr.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(wallet.address)}`;
+        card.appendChild(qr);
+
+        const address = document.createElement("p");
+        address.className = "wallet-address";
+        address.textContent = wallet.address;
+        card.appendChild(address);
+      } else {
+        const placeholder = document.createElement("div");
+        placeholder.className = "crypto-placeholder";
+        placeholder.textContent = "Add wallet address in the wallets list to show its QR code";
+        card.appendChild(placeholder);
+      }
+
+      const link = document.createElement("a");
+      link.className = "wallet-link";
+      link.textContent = wallet.link ? "Open wallet" : "Add wallet link in the wallets list";
+      if (wallet.link) {
+        link.href = wallet.link;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      } else {
+        link.setAttribute("aria-disabled", "true");
+      }
+      card.appendChild(link);
+      walletList.appendChild(card);
+    });
+  </script>
 </body>
 </html>
