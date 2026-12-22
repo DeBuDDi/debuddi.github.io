@@ -165,7 +165,7 @@
       <h2 id="crypto-heading">Donate with cryptocurrency</h2>
       <p>Scan the QR code or open the wallet link. Make sure to use the correct network.</p>
       <div id="crypto-wallets" class="crypto-wallets"></div>
-      <p>QR images are provided by QRServer using the public wallet addresses configured below.</p>
+      <p>Scan the QR code for the wallet you want to support.</p>
     </section>
     <hr>
     <p class="thanks">Thanks for being a Buddy! 🎈</p>
@@ -173,9 +173,9 @@
   <script>
     // Add each public wallet address and its wallet URL here.
     const wallets = [
-      { name: "Bitcoin (BTC)", network: "Bitcoin", address: "https://get-qr.com/yxYCkR", link: "1LnLVcaK3mUffnrzH7JPkwFZEbvnmaW9o8" },
-      { name: "Tether (USDT)", network: "Plasma", address: "", link: "0xbd6d6E57F280e08798a16f9ffa75d68cce34087c" },
-      { name: "Ethereum (ETH)", network: "Ethereum", address: "", link: "0xbd6d6E57F280e08798a16f9ffa75d68cce34087c" }
+      { name: "Bitcoin (BTC)", network: "Bitcoin", address: "https://get-qr.com/yxYCkR", link: "1LnLVcaK3mUffnrzH7JPkwFZEbvnmaW9o8", qrImage: "qrcode/BTC.png" },
+      { name: "Tether (USDT)", network: "Plasma", address: "", link: "0xbd6d6E57F280e08798a16f9ffa75d68cce34087c", qrImage: "qrcode/usdt%20plasma.png" },
+      { name: "Ethereum (ETH)", network: "Ethereum", address: "", link: "0xbd6d6E57F280e08798a16f9ffa75d68cce34087c", qrImage: "qrcode/Eth.png" }
     ];
 
     const walletList = document.getElementById("crypto-wallets");
@@ -191,18 +191,20 @@
       network.textContent = `Network: ${wallet.network}`;
       card.appendChild(network);
 
-      if (wallet.address) {
+      if (wallet.qrImage || wallet.address) {
         const qr = document.createElement("img");
         qr.className = "crypto-qr";
         qr.alt = `QR code for ${wallet.name} wallet`;
         qr.loading = "lazy";
-        qr.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(wallet.address)}`;
+        qr.src = wallet.qrImage || `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(wallet.address)}`;
         card.appendChild(qr);
 
-        const address = document.createElement("p");
-        address.className = "wallet-address";
-        address.textContent = wallet.address;
-        card.appendChild(address);
+        if (wallet.address && !wallet.qrImage) {
+          const address = document.createElement("p");
+          address.className = "wallet-address";
+          address.textContent = wallet.address;
+          card.appendChild(address);
+        }
       } else {
         const placeholder = document.createElement("div");
         placeholder.className = "crypto-placeholder";
